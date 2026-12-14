@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two Pointers – LeetCode Checklist</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f7f8fa; --panel:#fff; --text:#20242b; --muted:#697386; --line:#e5e8ee; --accent:#2563eb; --done:#16834a; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#111318; --panel:#1b1f27; --text:#edf0f5; --muted:#a1a9b8; --line:#303744; --accent:#78a6ff; --done:#62d394; }
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:40px 18px; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    main { width:min(100%,620px); margin:0 auto; }
+    h1 { margin:0 0 8px; font-size:clamp(28px,5vw,38px); letter-spacing:-.04em; }
+    .progress { color:var(--muted); font-size:14px; margin:0 0 22px; }
+    .list { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    label { display:flex; align-items:center; gap:13px; padding:12px 16px; border-bottom:1px solid var(--line); cursor:pointer; }
+    label:last-child { border-bottom:0; }
+    label:hover { background:color-mix(in srgb, var(--accent) 5%, var(--panel)); }
+    input { width:18px; height:18px; margin:0; accent-color:var(--done); flex:0 0 auto; cursor:pointer; }
+    a { color:var(--text); text-decoration:none; }
+    a:hover { color:var(--accent); text-decoration:underline; }
+    label.completed a { color:var(--muted); text-decoration:line-through; }
+    @media (max-width:480px) { body { padding:28px 14px; } label { padding:12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Two Pointers</h1>
+    <p class="progress" id="progress" aria-live="polite">0 / 30 completed</p>
+    <section class="list" id="list" aria-label="Two Pointers LeetCode questions"></section>
+  </main>
+  <script>
+    const questions = [
+      ["Valid Palindrome", "https://leetcode.com/problems/valid-palindrome/"],
+      ["Two Sum II", "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"],
+      ["Remove Duplicates from Sorted Array", "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"],
+      ["Remove Element", "https://leetcode.com/problems/remove-element/"],
+      ["Move Zeroes", "https://leetcode.com/problems/move-zeroes/"],
+      ["Reverse String", "https://leetcode.com/problems/reverse-string/"],
+      ["Squares of a Sorted Array", "https://leetcode.com/problems/squares-of-a-sorted-array/"],
+      ["3Sum", "https://leetcode.com/problems/3sum/"],
+      ["3Sum Closest", "https://leetcode.com/problems/3sum-closest/"],
+      ["4Sum", "https://leetcode.com/problems/4sum/"],
+      ["Container With Most Water", "https://leetcode.com/problems/container-with-most-water/"],
+      ["Sort Colors", "https://leetcode.com/problems/sort-colors/"],
+      ["Backspace String Compare", "https://leetcode.com/problems/backspace-string-compare/"],
+      ["Partition Labels", "https://leetcode.com/problems/partition-labels/"],
+      ["Boats to Save People", "https://leetcode.com/problems/boats-to-save-people/"],
+      ["Valid Triangle Number", "https://leetcode.com/problems/valid-triangle-number/"],
+      ["Number of Subsequences", "https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/"],
+      ["Trapping Rain Water", "https://leetcode.com/problems/trapping-rain-water/"],
+      ["Substring with Concatenation of All Words", "https://leetcode.com/problems/substring-with-concatenation-of-all-words/"],
+      ["Minimum Window Substring", "https://leetcode.com/problems/minimum-window-substring/"],
+      ["Longest Repeating Character Replacement", "https://leetcode.com/problems/longest-repeating-character-replacement/"],
+      ["3Sum With Multiplicity", "https://leetcode.com/problems/3sum-with-multiplicity/"],
+      ["Interval List Intersections", "https://leetcode.com/problems/interval-list-intersections/"],
+      ["Shortest Unsorted Continuous Subarray", "https://leetcode.com/problems/shortest-unsorted-continuous-subarray/"],
+      ["Max Number of K-Sum Pairs", "https://leetcode.com/problems/max-number-of-k-sum-pairs/"],
+      ["Number of Ways to Split a String", "https://leetcode.com/problems/number-of-ways-to-split-a-string/"],
+      ["Append Characters to String to Make Subsequence", "https://leetcode.com/problems/append-characters-to-string-to-make-subsequence/"],
+      ["Maximum Water Between Two Buildings", "https://leetcode.com/problems/maximum-water-between-two-buildings/"],
+      ["Valid Palindrome II", "https://leetcode.com/problems/valid-palindrome-ii/"],
+      ["Merge Sorted Array", "https://leetcode.com/problems/merge-sorted-array/"]
+    ];
+
+    const storageKey = "two-pointers-checklist-v1";
+    let completed = {};
+    try { completed = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}
+
+    const list = document.getElementById("list");
+    const progress = document.getElementById("progress");
+
+    function render() {
+      list.innerHTML = "";
+      questions.forEach(([name, url], index) => {
+        const id = `question-${index}`;
+        const label = document.createElement("label");
+        if (completed[index]) label.classList.add("completed");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = Boolean(completed[index]);
+        checkbox.setAttribute("aria-label", `Mark ${name} as completed`);
+        checkbox.addEventListener("change", () => {
+          completed[index] = checkbox.checked;
+          try { localStorage.setItem(storageKey, JSON.stringify(completed)); } catch (_) {}
+          label.classList.toggle("completed", checkbox.checked);
+          updateProgress();
+        });
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = name;
+
+        label.append(checkbox, link);
+        list.append(label);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = questions.reduce((total, _, index) => total + (completed[index] ? 1 : 0), 0);
+      progress.textContent = `${count} / ${questions.length} completed`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
