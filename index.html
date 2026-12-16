@@ -15,14 +15,18 @@
     h1 { margin:0 0 8px; font-size:clamp(28px,5vw,38px); letter-spacing:-.04em; }
     .progress { color:var(--muted); font-size:14px; margin:0 0 22px; }
     .list { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-    label { display:flex; align-items:center; gap:13px; padding:12px 16px; border-bottom:1px solid var(--line); cursor:pointer; }
-    label:last-child { border-bottom:0; }
-    label:hover { background:color-mix(in srgb, var(--accent) 5%, var(--panel)); }
+    .question-row { padding:12px 16px; border-bottom:1px solid var(--line); }
+    .question-row:last-child { border-bottom:0; }
+    .question-title { display:flex; align-items:center; gap:13px; cursor:pointer; }
+    .question-title:hover a { color:var(--accent); }
     input { width:18px; height:18px; margin:0; accent-color:var(--done); flex:0 0 auto; cursor:pointer; }
     a { color:var(--text); text-decoration:none; }
     a:hover { color:var(--accent); text-decoration:underline; }
-    label.completed a { color:var(--muted); text-decoration:line-through; }
-    @media (max-width:480px) { body { padding:28px 14px; } label { padding:12px; } }
+    .question-title.completed a { color:var(--muted); text-decoration:line-through; }
+    .notes { margin:8px 0 0 31px; color:var(--muted); font-size:13px; }
+    .notes summary { width:max-content; cursor:pointer; }
+    .notes textarea { display:block; width:100%; min-height:88px; margin-top:8px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:14px; resize:vertical; }
+    @media (max-width:480px) { body { padding:28px 14px; } .question-row { padding:12px; } }
   </style>
 </head>
 <body>
@@ -66,8 +70,11 @@
     ];
 
     const storageKey = "two-pointers-checklist-v1";
+    const notesStorageKey = "two-pointers-notes-v1";
     let completed = {};
+    let notes = {};
     try { completed = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}
+    try { notes = JSON.parse(localStorage.getItem(notesStorageKey) || "{}"); } catch (_) {}
 
     const list = document.getElementById("list");
     const progress = document.getElementById("progress");
@@ -75,8 +82,11 @@
     function render() {
       list.innerHTML = "";
       questions.forEach(([name, url], index) => {
-        const id = `question-${index}`;
+        const row = document.createElement("div");
+        row.className = "question-row";
+
         const label = document.createElement("label");
+        label.className = "question-title";
         if (completed[index]) label.classList.add("completed");
 
         const checkbox = document.createElement("input");
@@ -96,8 +106,25 @@
         link.rel = "noopener noreferrer";
         link.textContent = name;
 
+        const noteDetails = document.createElement("details");
+        noteDetails.className = "notes";
+        const noteSummary = document.createElement("summary");
+        noteSummary.textContent = notes[index] ? "Edit notes" : "Add notes";
+
+        const noteInput = document.createElement("textarea");
+        noteInput.value = notes[index] || "";
+        noteInput.placeholder = "How did you solve it? Add the key idea, steps, or complexity.";
+        noteInput.setAttribute("aria-label", `Notes for ${name}`);
+        noteInput.addEventListener("input", () => {
+          notes[index] = noteInput.value;
+          try { localStorage.setItem(notesStorageKey, JSON.stringify(notes)); } catch (_) {}
+          noteSummary.textContent = noteInput.value.trim() ? "Edit notes" : "Add notes";
+        });
+
         label.append(checkbox, link);
-        list.append(label);
+        noteDetails.append(noteSummary, noteInput);
+        row.append(label, noteDetails);
+        list.append(row);
       });
       updateProgress();
     }
